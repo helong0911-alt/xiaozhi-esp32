@@ -193,8 +193,9 @@ void Application::Run() {
                 StopNotification();
             }
             SetDeviceState(kDeviceStateIdle);
+            // Keep this clip under 1.2s: PlaySound blocks the main loop past the decode queue.
             Alert(Lang::Strings::ERROR, last_error_message_.c_str(), "cancel",
-                  Lang::Sounds::OGG_EXCLAMATION);
+                  Lang::Sounds::OGG_ERR_SERVER);
         }
 
         if (bits & MAIN_EVENT_NETWORK_CONNECTED) {
@@ -475,7 +476,7 @@ void Application::CheckNewVersion() {
                 alert_message_length >= static_cast<int>(sizeof(buffer))) {
                 snprintf(buffer, sizeof(buffer), "%s", err.Message());
             }
-            Alert(Lang::Strings::ERROR, buffer, "cloud_off", Lang::Sounds::OGG_EXCLAMATION);
+            Alert(Lang::Strings::ERROR, buffer, "cloud_off", Lang::Sounds::OGG_ERR_RETRY);
 
             ESP_LOGW(TAG, "Check new version failed, retry in %d seconds (%d/%d)", retry_delay,
                      retry_count, MAX_RETRY);
